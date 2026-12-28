@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодний адвент-календарь 🎄</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #1b2a4a 0%, #0b1020 55%, #060812 100%);
+    color: #eaf0ff;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Снег ---------- */
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .snow span {
+    position: absolute; top: -20px; color: #fff; opacity: .85;
+    animation: fall linear infinite; will-change: transform;
+  }
+  @keyframes fall { to { transform: translateY(115vh) rotate(360deg); } }
+
+  /* ---------- Заголовок ---------- */
+  header { position: relative; z-index: 1; text-align: center; padding: 46px 16px 10px; }
+  h1 {
+    margin: 0 0 10px; font-size: clamp(24px, 5vw, 42px);
+    background: linear-gradient(90deg, #ffd479, #ff8a65, #ffd479);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: .5px;
+  }
+  .sub { margin: 0; color: #9fb0d0; font-size: 15px; }
+  .progress {
+    margin: 18px auto 0; display: inline-block; padding: 8px 18px;
+    border-radius: 999px; background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12); font-size: 14px; color: #cdd8f0;
+  }
+
+  /* ---------- Сетка ---------- */
+  main {
+    position: relative; z-index: 1; max-width: 1100px; margin: 0 auto;
+    padding: 30px 16px 70px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px;
+  }
+
+  /* ================= КОНВЕРТ ================= */
+  .card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: none;
+    background: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    display: block;
+    transition: transform .25s ease;
+  }
+  .card:hover { transform: translateY(-6px); }
+  .card:active { transform: translateY(-2px); }
+
+  .env {
+    position: absolute;
+    inset: 0;
+    perspective: 900px;
+  }
+
+  /* лицевая сторона конверта */
+  .env-front {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #fffaf0 0%, #f6ead0 100%);
+    border: 1px solid rgba(0,0,0,.12);
+    box-shadow: 0 12px 26px rgba(0,0,0,.45);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    padding: 0 10px 14px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* V-образные сгибы конверта */
+  .env-front::before,
+  .env-front::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 52%;
+    height: 68%;
+    background: linear-gradient(140deg, rgba(0,0,0,.05), rgba(0,0,0,.12));
+    pointer-events: none;
+  }
+  .env-front::before { left: 0;  clip-path: polygon(0 100%, 100% 100%, 0 0); }
+  .env-front::after  { right: 0; clip-path: polygon(0 100%, 100% 100%, 100% 0); }
+
+  .env-type {
+    font-size: 11px; letter-spacing: .8px; text-transform: uppercase;
+    color: #8a6a2f; font-weight: 700;
+  }
+  .env-date {
+    font-size: 26px; font-weight: 800; color: #3a2a10;
+    letter-spacing: .5px; line-height: 1;
+  }
+
+  /* клапан конверта */
+  .env-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 60%;
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform .55s cubic-bezier(.45,.05,.25,1);
+    will-change: transform;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .env-flap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #d33a3a 0%, #a01f1f 55%, #7d1414 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+  }
+
+  /* прогулка — сине-бирюзовый клапан */
+  .card.walk .env-flap::before {
+    background: linear-gradient(160deg, #2f9db0 0%, #1b6f80 55%, #0f4e5a 100%);
+  }
+
+  /* сургучная печать */
+  .env-seal {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    background: radial-gradient(circle at 35% 30%, #ffe08a, #d4a017 55%, #8a6508 100%);
+    box-shadow: 0 3px 7px rgba(0,0,0,.5), inset 0 0 5px rgba(0,0,0,.35);
+    color: #4a2f00;
+    font-weight: 800;
+  }
+
+  /* открытие клапана */
+  .card.opening .env-flap { transform: rotateX(-170deg); }
+
+  /* выполненный день */
+  .card.done .env-flap::before {
+    background: linear-gradient(160deg, #3fbf5a 0%, #1f8a3a 60%, #14632a 100%);
+  }
+  .card.done .env-front {
+    background: linear-gradient(160deg, #f3fff4 0%, #d9f5dd 100%);
+  }
+  .card.done::after {
+    content: "✓";
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 26px; height: 26px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: #2ecc71;
+    color: #06210f;
+    font-weight: 800;
+    font-size: 14px;
+    z-index: 5;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
+
+  /* ---------- Модальное окно ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 10; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(3,6,15,.72); backdrop-filter: blur(6px);
+  }
+  .modal.open { display: flex; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+
+  .modal-box {
+    position: relative;
+    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+    border-radius: 22px; padding: 30px 26px 26px;
+    background: linear-gradient(165deg, #1b2440, #101628);
+    border: 1px solid rgba(255,255,255,.15);
+    box-shadow: 0 30px 70px rgba(0,0,0,.65);
+    animation: pop .25s cubic-bezier(.2,.9,.3,1.3);
+  }
+  @keyframes pop { from { transform: scale(.92); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+
+  .m-date { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #ffd479; }
+  .m-emoji { font-size: 46px; margin: 8px 0 4px; }
+  .m-title { margin: 0 0 8px; font-size: 24px; line-height: 1.25; }
+  .m-meta {
+    display: inline-block; margin-bottom: 14px; padding: 4px 12px;
+    border-radius: 999px; font-size: 12.5px;
+    background: rgba(255,255,255,.08); color: #b9c6e2;
+  }
+  .m-text { font-size: 15.5px; line-height: 1.6; color: #d5def2; margin: 0 0 18px; }
+
+  .m-badge {
+    display: inline-block; margin-bottom: 12px; padding: 4px 12px;
+    border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .6px;
+    background: rgba(126,231,135,.18); color: #8ff0a0;
+    border: 1px solid rgba(126,231,135,.4);
+  }
+
+  .m-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    flex: 1 1 160px; padding: 12px 18px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.07); color: #eaf0ff;
+    font: inherit; font-weight: 600; cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .btn:hover { background: rgba(255,255,255,.14); }
+  .btn.primary {
+    background: linear-gradient(90deg, #ffd479, #ff9f6b);
+    color: #201503; border-color: transparent;
+  }
+  .btn.primary:hover { filter: brightness(1.07); }
+
+  .close {
+    position: absolute; top: 14px; right: 16px;
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,.09); color: #cbd6ee;
+    font-size: 18px; cursor: pointer;
+  }
+  .close:hover { background: rgba(255,255,255,.18); }
+
+  footer {
+    position: relative; z-index: 1; text-align: center;
+    padding: 0 16px 40px; font-size: 13px; color: #6f7f9d;
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<header>
+  <h1>🎄 Новогодний адвент-календарь</h1>
+  <p class="sub">30 декабря — 8 января · кино и бесплатные прогулки по Москве</p>
+  <div class="progress" id="progress">Открыто: 0 из 10</div>
+</header>
+
+<main id="grid"></main>
+
+<footer>Нажми на конверт, чтобы открыть день 🎁</footer>
+
+<!-- Модальное окно -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="close" id="closeBtn" aria-label="Закрыть">✕</button>
+    <div class="m-date" id="mDate"></div>
+    <div class="m-emoji" id="mEmoji"></div>
+    <h2 class="m-title" id="mTitle"></h2>
+    <div class="m-meta" id="mMeta"></div>
+    <div id="mBadgeWrap"></div>
+    <p class="m-text" id="mText"></p>
+    <div class="m-actions">
+      <button class="btn primary" id="doneBtn">Отметить как выполненное</button>
+      <button class="btn" id="closeBtn2">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= ДАННЫЕ ДНЕЙ ================= */
+const days = [
+  {
+    day: "30.12", date: "30 декабря", type: "film", emoji: "🎬",
+    title: "Четыре Рождества", meta: "2008 · комедия · 18+",
+    text: "Пара, которая вообще не хочет семейных посиделок, вынуждена за один день объехать сразу четыре дома родителей. Много суеты, неловких моментов и узнаваемых «праздничных страданий»."
+  },
+  {
+    day: "31.12", date: "31 декабря", type: "film", emoji: "🎬",
+    title: "Реальная любовь", meta: "2003 · романтическая комедия · 16+",
+    text: "Если любишь альманахи (как «Ёлки»), это маст-вотч: несколько переплетённых историй про любовь и Рождество. Много юмора, узнаваемых ситуаций и культовых сцен. Идеально — под бой курантов."
+  },
+  {
+    day: "01.01", date: "1 января", type: "walk", emoji: "❄️",
+    title: "Красная площадь и Никольская улица", meta: "Москва · центр · пешая прогулка",
+    text: "Главная ёлка страны, новогодняя ярмарка на Красной площади, ГУМ с его витринами и гирляндами, а дальше — Никольская улица с огнями и историческими фасадами. Гулять и фотографироваться — бесплатно, вход на площадь открыт для всех.",
+    badge: "Бесплатно"
+  },
+  {
+    day: "02.01", date: "2 января", type: "film", emoji: "🎬",
+    title: "Добро пожаловать, или Соседям вход воспрещён", meta: "2006 · комедия · 12+",
+    text: "Два соседа устраивают соревнование, кто ярче украсит дом к Рождеству. Много абсурда и праздничного света — идеальный лёгкий вечер после прогулки."
+  },
+  {
+    day: "03.01", date: "3 января", type: "walk", emoji: "🌉",
+    title: "Парк «Зарядье»", meta: "Москва · парк у Кремля",
+    text: "Вход в парк бесплатный. Зимой здесь красиво: ледяные скульптуры, подсветка, вид на Кремль и Москворецкую набережную. Можно пройтись по парящему мосту (по сеансам, тоже бесплатно) и согреться в стеклянной зоне.",
+    badge: "Бесплатно"
+  },
+  {
+    day: "04.01", date: "4 января", type: "film", emoji: "🎬",
+    title: "Очень плохие мамочки 2", meta: "2017 · комедия · 18+",
+    text: "Рождество с семьями, свекровями и полным хаосом. Если хочется дерзкого юмора и узнаваемых бытовых ситуаций — это сюда."
+  },
+  {
+    day: "05.01", date: "5 января", type: "walk", emoji: "✨",
+    title: "ВДНХ и фестиваль «Путешествие в Рождество»", meta: "Москва · ВДНХ",
+    text: "Территория ВДНХ открыта бесплатно: главная ёлка, световые арки, ярмарочные домики, павильоны и каток (сам каток платный, но гулять и смотреть — бесплатно). Загляни на фестивальные площадки «Путешествия в Рождество».",
+    badge: "Бесплатно"
+  },
+  {
+    day: "06.01", date: "6 января", type: "film", emoji: "🎬",
+    title: "Пара на праздники", meta: "2020 · ромком · 18+",
+    text: "Двое знакомых договариваются быть «плюс-одними» друг для друга на все праздники года. Остроумно, легко и совсем не душно."
+  },
+  {
+    day: "07.01", date: "7 января", type: "film", emoji: "🎬",
+    title: "Здравствуй, папа, Новый год! 2", meta: "2017 · фарс · 18+",
+    text: "Два папы — Уилл Феррелл и Марк Уолберг — объединяются перед Рождеством и устраивают конкурс «кто лучше». Весёлый новогодний фарс, где все к финалу мирятся."
+  },
+  {
+    day: "08.01", date: "8 января", type: "film", emoji: "🎬",
+    title: "Дорогой Санта", meta: "Dear Santa · 2024 · комедия · 12+",
+    text: "У мальчика дислексия, и когда он пишет письмо Санта-Клаусу со списком рождественских желаний, то случайно ошибается в слове. Вместо Santa получается Satana — и послание попадает к Сатане. Финал праздничной программы."
+  }
+];
+
+/* ================= СНЕГ ================= */
+(function makeSnow() {
+  const snow = document.getElementById('snow');
+  const flakes = ['❄', '❅', '❆', '•', '✻'];
+  for (let i = 0; i < 55; i++) {
+    const s = document.createElement('span');
+    s.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (8 + Math.random() * 16) + 'px';
+    s.style.opacity = (0.25 + Math.random() * 0.6).toFixed(2);
+    s.style.animationDuration = (7 + Math.random() * 11) + 's';
+    s.style.animationDelay = (-Math.random() * 15) + 's';
+    snow.appendChild(s);
+  }
+})();
+
+/* ================= ХРАНИЛИЩЕ ================= */
+const STORAGE_KEY = 'ny-advent-2025';
+let done = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  if (Array.isArray(saved)) done = new Set(saved);
+} catch (e) {}
+
+function saveDone() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); } catch (e) {}
+}
+
+/* ================= РЕНДЕР КАРТОЧЕК-КОНВЕРТОВ ================= */
+const grid = document.getElementById('grid');
+const progressEl = document.getElementById('progress');
+
+function updateProgress() {
+  progressEl.textContent = `Открыто: ${done.size} из ${days.length}`;
+}
+
+function render() {
+  grid.innerHTML = '';
+  days.forEach((d, i) => {
+    const card = document.createElement('button');
+    card.className = 'card ' + d.type + (done.has(i) ? ' done' : '');
+    card.innerHTML = `
+      <div class="env">
+        <div class="env-front">
+          <div class="env-type">${d.type === 'film' ? '🎬 Кино' : '🌉 Прогулка'}</div>
+          <div class="env-date">${d.day}</div>
+        </div>
+        <div class="env-flap">
+          <div class="env-seal">★</div>
+        </div>
+      </div>
+    `;
+    card.addEventListener('click', () => handleCardClick(i, card));
+    grid.appendChild(card);
+  });
+  updateProgress();
+}
+
+/* ================= МОДАЛКА ================= */
+const modal = document.getElementById('modal');
+const mDate = document.getElementById('mDate');
+const mEmoji = document.getElementById('mEmoji');
+const mTitle = document.getElementById('mTitle');
+const mMeta = document.getElementById('mMeta');
+const mBadgeWrap = document.getElementById('mBadgeWrap');
+const mText = document.getElementById('mText');
+const doneBtn = document.getElementById('doneBtn');
+
+let currentIndex = null;
+let activeCard = null;
+
+function handleCardClick(i, cardEl) {
+  if (modal.classList.contains('open')) return;
+  activeCard = cardEl;
+  cardEl.classList.add('opening');           // клапан открывается
+  setTimeout(() => openModal(i), 430);        // затем показываем окно
+}
+
+function openModal(i) {
+  currentIndex = i;
+  const d = days[i];
+
+  mDate.textContent = d.date;
+  mEmoji.textContent = d.emoji;
+  mTitle.textContent = d.title;
+  mMeta.textContent = d.meta;
+  mText.textContent = d.text;
+  mBadgeWrap.innerHTML = d.badge ? `<span class="m-badge">${d.badge}</span>` : '';
+
+  const isDone = done.has(i);
+  doneBtn.textContent = isDone ? '✓ Выполнено — снять отметку' : 'Отметить как выполненное';
+  doneBtn.classList.toggle('primary', !isDone);
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  currentIndex = null;
+  if (activeCard) {
+    activeCard.classList.remove('opening');   // клапан закрывается обратно
+    activeCard = null;
+  }
+}
+
+doneBtn.addEventListener('click', () => {
+  if (currentIndex === null) return;
+  if (done.has(currentIndex)) done.delete(currentIndex);
+  else done.add(currentIndex);
+  saveDone();
+  closeModal();
+  render();
+});
+
+document.getElementById('closeBtn').addEventListener('click', closeModal);
+document.getElementById('closeBtn2').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+/* ================= СТАРТ ================= */
+render();
+</script>
+</body>
+</html>
